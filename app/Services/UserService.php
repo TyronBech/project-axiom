@@ -29,4 +29,11 @@ class UserService
 
         return $users->get();
     }
+
+    public function create(array $data): User
+    {
+        $user = User::create($data);
+
+        return $user;
+    }
 }

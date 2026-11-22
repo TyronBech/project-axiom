@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
+use App\Http\Requests\UserStoreRequest;
+use App\Models\Department;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -34,10 +36,13 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        //
-    }
+        public function store(UserStoreRequest $request, UserService $service)
+        {
+            $validated = $request->validated();
+            $user = $service->create($validated);
+
+            return response()->json($user, 201);
+        }
 
     /**
      * Display the specified resource.
