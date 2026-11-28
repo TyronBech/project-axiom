@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserStoreRequest;
-use App\Models\Department;
+use App\Http\Requests\UserUpdateRequest;
+use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -63,9 +64,12 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UserUpdateRequest $request, User $user, UserService $service)
     {
-        //
+        $validated = $request->validated();
+        $user = $service->update($user, $validated);
+
+        return response()->json($user);
     }
 
     /**
