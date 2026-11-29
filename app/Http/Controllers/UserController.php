@@ -8,6 +8,7 @@ use App\Http\Requests\UserUpdateRequest;
 use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
@@ -75,8 +76,12 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(User $user, UserService $service)
     {
-        //
+        Gate::authorize('delete', $user);
+        
+        $deleted = $service->delete($user);
+
+        return $deleted ? response()->noContent() : response()->json(['message' => 'Failed to delete user'], 500);
     }
 }

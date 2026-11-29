@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserStatus;
 use App\Models\Department;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -178,7 +179,7 @@ test('a user from another department cannot update a user', function () {
 });
 
 test('an inactive user cannot update a user', function () {
-    $this->user->update(['status' => 'inactive']);
+    $this->user->update(['status' => UserStatus::INACTIVE]);
 
     $updateData = [
         'name' => 'Updated User',

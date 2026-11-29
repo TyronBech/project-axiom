@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class UserService
 {
@@ -42,5 +43,10 @@ class UserService
         $user->update($data);
 
         return $user;
+    }
+
+    public function delete(User $user): bool
+    {
+        return $user->delete();
     }
 }
