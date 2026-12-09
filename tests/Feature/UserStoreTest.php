@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserStatus;
 use App\Models\Department;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -78,7 +79,7 @@ test('an authenticated user without permission cannot create a new user', functi
 });
 
 test('an inactive user cannot create a new user', function () {
-    $this->user->update(['status' => 'inactive']);
+    $this->user->update(['status' => UserStatus::INACTIVE]);
     $this->user->assignRole('user.admin');
 
     $token = $this->user->createToken('test-token')->plainTextToken;

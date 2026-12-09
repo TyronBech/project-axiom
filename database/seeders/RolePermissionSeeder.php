@@ -29,6 +29,11 @@ class RolePermissionSeeder extends Seeder
                 'user.create',
                 'user.update',
                 'user.delete',
+                // permissions for role management
+                'role.view',
+                'role.create',
+                'role.update',
+                'role.delete',
             ];
 
             foreach ($permissions as $permission) {
@@ -39,6 +44,7 @@ class RolePermissionSeeder extends Seeder
             $viewer = Role::firstOrCreate(['name' => 'department.viewer']);
             $editor = Role::firstOrCreate(['name' => 'department.editor']);
             $admin = Role::firstOrCreate(['name' => 'user.admin']);
+            $manager = Role::firstOrCreate(['name' => 'role.manager']);
 
             app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
@@ -58,6 +64,17 @@ class RolePermissionSeeder extends Seeder
                 'user.create',
                 'user.update',
                 'user.delete',
+            ]);
+            $manager->syncPermissions([
+                'department.view',
+                'user.view',
+                'user.create',
+                'user.update',
+                'user.delete',
+                'role.view',
+                'role.create',
+                'role.update',
+                'role.delete',
             ]);
         });
     }

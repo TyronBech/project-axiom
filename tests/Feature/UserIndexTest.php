@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Database\Seeders\RolePermissionSeeder;
 use App\Models\User;
@@ -63,7 +64,7 @@ test('an unauthorized user cannot view the list of users', function () {
 
 test('an inactive user cannot view the list of users', function () {
     $this->user->assignRole('user.admin');
-    $this->user->update(['status' => 'inactive']);
+    $this->user->update(['status' => UserStatus::INACTIVE]);
 
     $token = $this->user->createToken('test-token')->plainTextToken;
 
