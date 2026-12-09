@@ -22,4 +22,20 @@ class RoleService
         Log::info('Roles retrieved successfully.', [$query]);
         return $query;
     }
+
+    /**
+     * Create a new role.
+     */
+    public function create(array $data): Role
+    {
+        $role = Role::create([
+            'name' => $data['name'],
+            'guard_name' => 'web',
+        ]);
+        if (isset($data['permissions'])) {
+            $role->syncPermissions($data['permissions']);
+        }
+        Log::info('Role created successfully.', [$role]);
+        return $role;
+    }
 }
