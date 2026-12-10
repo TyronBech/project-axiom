@@ -38,4 +38,19 @@ class RoleService
         Log::info('Role created successfully.', [$role]);
         return $role;
     }
+
+    /**
+     * Update an existing role.
+     */
+    public function update(Role $role, array $data): Role
+    {
+        $role->update([
+            'name' => $data['name'],
+        ]);
+        if (isset($data['permissions'])) {
+            $role->syncPermissions($data['permissions']);
+        }
+        Log::info('Role updated successfully.', [$role]);
+        return $role;
+    }
 }
