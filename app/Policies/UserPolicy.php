@@ -40,6 +40,14 @@ class UserPolicy
     }
 
     /**
+     * Determine whether the user can update roles of the model.
+     */
+    public function updateRoles(User $actor, User $target): bool
+    {
+        return $actor->can('role.assign') && $actor->can('role.remove');
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, User $model): bool

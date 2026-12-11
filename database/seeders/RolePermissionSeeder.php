@@ -34,6 +34,9 @@ class RolePermissionSeeder extends Seeder
                 'role.create',
                 'role.update',
                 'role.delete',
+                // permissions for role assignment
+                'role.assign',
+                'role.remove',
             ];
 
             foreach ($permissions as $permission) {
@@ -75,6 +78,8 @@ class RolePermissionSeeder extends Seeder
                 'role.create',
                 'role.update',
                 'role.delete',
+                'role.assign',
+                'role.remove',
             ]);
         });
     }
