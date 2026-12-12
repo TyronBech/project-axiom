@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ItemRequest;
+use App\Http\Requests\ItemStoreRequest;
 use App\Services\ItemRequestService;
 use Illuminate\Http\Request;
 
@@ -23,9 +24,13 @@ class RequestController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ItemStoreRequest $request, ItemRequestService $service)
     {
-        //
+        $validated = $request->validated();
+
+        $newRequest = $service->create($validated);
+
+        return response()->json($newRequest, 201);
     }
 
     /**

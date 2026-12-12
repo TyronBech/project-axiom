@@ -36,4 +36,20 @@ class ItemRequestService
 
         return $requests->get();
     }
+
+    public function create(array $data): Request
+    {
+        $request = Request::create([
+            'request_number' => 'REQ-' . date('Y-m-d') . '-' .  strtoupper(uniqid()),
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'priority' => $data['priority'] ?? 'medium',
+            'requester_id' => Auth::id(),
+            'department_id' => Auth::user()->department_id,
+        ]);
+
+        $request->items()->createMany($data['items']);
+
+        return $request;
+    }
 }
