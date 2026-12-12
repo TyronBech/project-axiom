@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\RequestController;
 use App\Http\Controllers\RoleAssignmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -24,4 +25,6 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::patch('{user}', [RoleAssignmentController::class, 'update'])->name('update');
         Route::delete('{user}', [RoleAssignmentController::class, 'remove'])->name('remove');
     });
+    Route::apiResource('requests', RequestController::class)
+        ->only(['index', 'store', 'show', 'update', 'destroy']);
 });

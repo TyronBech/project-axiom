@@ -37,6 +37,13 @@ class RolePermissionSeeder extends Seeder
                 // permissions for role assignment
                 'role.assign',
                 'role.remove',
+                // permissions for request management
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
+                'request.approve',
+                'request.reject',
             ];
 
             foreach ($permissions as $permission) {
@@ -60,6 +67,11 @@ class RolePermissionSeeder extends Seeder
                 'department.create',
                 'department.update',
                 'department.delete',
+                'user.view',
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
             ]);
             $admin->syncPermissions([
                 'department.view',
@@ -67,6 +79,10 @@ class RolePermissionSeeder extends Seeder
                 'user.create',
                 'user.update',
                 'user.delete',
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
             ]);
             $manager->syncPermissions([
                 'department.view',
@@ -80,6 +96,10 @@ class RolePermissionSeeder extends Seeder
                 'role.delete',
                 'role.assign',
                 'role.remove',
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
             ]);
         });
     }
