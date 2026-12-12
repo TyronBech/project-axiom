@@ -10,17 +10,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-// Route::apiResource('departments', DepartmentController::class)
-//     ->middleware(['auth:sanctum', EnsureUserIsActive::class])
-//     ->only(['index', 'store', 'show', 'update', 'destroy']);
-
-// Route::apiResource('users', UserController::class)
-//     ->middleware(['auth:sanctum', EnsureUserIsActive::class])
-//     ->only(['index', 'store', 'show', 'update', 'destroy']);
-
-// Route::apiResource('roles', RolePermissionController::class)
-//     ->middleware(['auth:sanctum', EnsureUserIsActive::class])
-//     ->only(['index', 'store', 'show', 'update', 'destroy']);
 
 // Group routes
 Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
