@@ -76,4 +76,9 @@ class ItemRequestService
 
         return $request;
     }
+
+    public function delete(Request $request): bool
+    {
+        return $request->delete();
+    }
 }

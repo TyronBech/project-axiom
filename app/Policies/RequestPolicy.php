@@ -56,9 +56,17 @@ class RequestPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Request $request): bool
+    public function delete(User $user, Request $request): Response
     {
-        return false;
+        if (!$user->can('request.delete') || $request->requester_id !== $user->id) {
+            return Response::deny();
+        }
+
+        if ($request->status === RequestStatus::APPROVED) {
+            return Response::deny('Approved requests cannot be deleted.');
+        }
+
+        return Response::allow();
     }
 
     /**

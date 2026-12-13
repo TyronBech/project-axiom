@@ -8,6 +8,7 @@ use App\Http\Requests\ItemUpdateRequest;
 use App\Models\Request as ModelsRequest;
 use App\Services\ItemRequestService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class RequestController extends Controller
@@ -59,8 +60,17 @@ class RequestController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(ModelsRequest $request, ItemRequestService $service)
     {
-        //
+        Gate::authorize('delete', $request);
+
+        $result = $service->delete($request);
+
+        if(!$result) {
+            Log::error('Failed to delete request with ID: ' . $request->id);
+            return response()->json(['message' => 'Failed to delete the request.'], 500);
+        }
+
+        return response()->noContent();
     }
 }
