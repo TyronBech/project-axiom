@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\RequestStatus;
 use App\Models\Request;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -35,9 +36,21 @@ class RequestPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Request $request): bool
+    public function update(User $user, Request $request): Response
     {
-        return false;
+        if (!$user->can('request.update') || $request->requester_id !== $user->id) {
+            return Response::deny();
+        }
+
+        if ($request->status === RequestStatus::APPROVED) {
+            return Response::deny('Approved requests cannot be updated.');
+        }
+
+        if ($request->status === RequestStatus::REJECTED) {
+            return Response::deny('Rejected requests cannot be updated.');
+        }
+
+        return Response::allow();
     }
 
     /**

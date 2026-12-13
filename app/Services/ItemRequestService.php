@@ -52,4 +52,28 @@ class ItemRequestService
 
         return $request;
     }
+
+    public function update(Request $request, array $data): Request
+    {
+        $request->update([
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'priority' => $data['priority'] ?? 'medium',
+        ]);
+
+        if (isset($data['items'])) {
+            foreach ($data['items'] as $itemData) {
+                if (isset($itemData['id'])) {
+                    $item = $request->items()->find($itemData['id']);
+                    if ($item) {
+                        $item->update($itemData);
+                    }
+                } else {
+                    $request->items()->create($itemData);
+                }
+            }
+        }
+
+        return $request;
+    }
 }

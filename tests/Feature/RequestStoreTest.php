@@ -47,6 +47,8 @@ test('an unauthorized user cannot store a request', function () {
         'title' => 'Test Request',
         'description' => 'This is a test request.',
         'priority' => RequestPriority::MEDIUM->value,
+        'requester_id' => $this->user->id,
+        'department_id' => $this->user->department_id,
     ]);
 
     $response->assertForbidden();

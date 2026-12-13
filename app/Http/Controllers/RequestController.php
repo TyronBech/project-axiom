@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ItemRequest;
 use App\Http\Requests\ItemStoreRequest;
+use App\Http\Requests\ItemUpdateRequest;
+use App\Models\Request as ModelsRequest;
 use App\Services\ItemRequestService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class RequestController extends Controller
 {
@@ -44,9 +47,13 @@ class RequestController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(ItemUpdateRequest $itemRequest, ModelsRequest $request, ItemRequestService $service)
     {
-        //
+        $validated = $itemRequest->validated();
+
+        $updatedRequest = $service->update($request, $validated);
+
+        return response()->json($updatedRequest);
     }
 
     /**
