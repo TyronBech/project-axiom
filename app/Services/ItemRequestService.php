@@ -81,4 +81,34 @@ class ItemRequestService
     {
         return $request->delete();
     }
+
+    public function approve(Request $request, string|null $data): Request
+    {
+        $request->update([
+            'status' => 'approved',
+        ]);
+
+        $request->approvals()->create([
+            'approver_id' => Auth::id(),
+            'status' => 'approved',
+            'remarks' => $data ?? null,
+        ]);
+
+        return $request;
+    }
+
+    public function reject(Request $request, string|null $data): Request
+    {
+        $request->update([
+            'status' => 'rejected',
+        ]);
+
+        $request->approvals()->create([
+            'approver_id' => Auth::id(),
+            'status' => 'rejected',
+            'remarks' => $data ?? null,
+        ]);
+
+        return $request;
+    }
 }

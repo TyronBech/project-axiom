@@ -83,6 +83,8 @@ class RolePermissionSeeder extends Seeder
                 'request.create',
                 'request.update',
                 'request.delete',
+                'request.approve',
+                'request.reject',
             ]);
             $manager->syncPermissions([
                 'department.view',

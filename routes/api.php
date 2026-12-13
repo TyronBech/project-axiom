@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\RequestApprovalController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\RoleAssignmentController;
 use App\Http\Controllers\UserController;
@@ -27,4 +28,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     });
     Route::apiResource('requests', RequestController::class)
         ->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::prefix('request/approval')->name('request.approval.')->group(function () {
+        Route::post('{request}/approve', [RequestApprovalController::class, 'approve'])->name('approve');
+        Route::post('{request}/reject', [RequestApprovalController::class, 'reject'])->name('reject');
+    });
 });

@@ -8,6 +8,5 @@ use App\Models\Department;
 
 abstract class TestCase extends BaseTestCase
 {
-    protected User $user;
-    protected Department $department;
+    
 }

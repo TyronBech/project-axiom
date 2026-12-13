@@ -70,6 +70,22 @@ class RequestPolicy
     }
 
     /**
+     * Determine whether the user can approve the model.
+     */
+    public function approve(User $user, Request $request): bool
+    {
+        return $user->can('request.approve') && $request->status !== RequestStatus::REJECTED;
+    }
+
+    /**
+     * Determine whether the user can reject the model.
+     */
+    public function reject(User $user, Request $request): bool
+    {
+        return $user->can('request.reject') && $request->status !== RequestStatus::APPROVED;
+    }
+
+    /**
      * Determine whether the user can restore the model.
      */
     public function restore(User $user, Request $request): bool

@@ -30,7 +30,8 @@ beforeEach(function () {
 });
 
 test('an unauthenticated user cannot destroy a request', function () {
-    $request = Request::factory()->create([
+    $request = Request::create([
+        'request_number' => 'REQ-' . date('Y-m-d') . '-' .  strtoupper(uniqid()),
         'title' => 'Test Request',
         'description' => 'This is a test request.',
         'priority' => RequestPriority::MEDIUM->value,
@@ -38,7 +39,7 @@ test('an unauthenticated user cannot destroy a request', function () {
         'department_id' => $this->department->id,
     ]);
 
-    $response = $this->deleteJson(route('requests.destroy', ['request' => $request->id]));
+    $response = $this->deleteJson(route('requests.destroy', $request));
 
     $response->assertUnauthorized();
     $response->assertJson([
@@ -47,7 +48,8 @@ test('an unauthenticated user cannot destroy a request', function () {
 });
 
 test('an unauthorized user cannot destroy a request', function () {
-    $request = Request::factory()->create([
+    $request = Request::create([
+        'request_number' => 'REQ-' . date('Y-m-d') . '-' .  strtoupper(uniqid()),
         'title' => 'Test Request',
         'description' => 'This is a test request.',
         'priority' => RequestPriority::MEDIUM->value,
@@ -56,7 +58,7 @@ test('an unauthorized user cannot destroy a request', function () {
     ]);
 
     $token = $this->user->createToken('test-token')->plainTextToken;
-    $response = $this->withToken($token)->deleteJson(route('requests.destroy', ['request' => $request->id]));
+    $response = $this->withToken($token)->deleteJson(route('requests.destroy', $request));
 
     $response->assertForbidden();
     $response->assertJson([
@@ -72,7 +74,8 @@ test('an unauthorized user cannot destroy a request', function () {
 test('an inactive user cannot delete a request', function () {
     $this->user->update(['status' => UserStatus::INACTIVE->value]);
 
-    $request = Request::factory()->create([
+    $request = Request::create([
+        'request_number' => 'REQ-' . date('Y-m-d') . '-' .  strtoupper(uniqid()),
         'title' => 'Test Request',
         'description' => 'This is a test request.',
         'priority' => RequestPriority::MEDIUM->value,
@@ -81,7 +84,7 @@ test('an inactive user cannot delete a request', function () {
     ]);
 
     $token = $this->user->createToken('test-token')->plainTextToken;
-    $response = $this->withToken($token)->deleteJson(route('requests.destroy', ['request' => $request->id]));
+    $response = $this->withToken($token)->deleteJson(route('requests.destroy', $request));
 
     $response->assertForbidden();
     $response->assertJson([
@@ -122,7 +125,8 @@ test('a user cannot delete other\'s request', function () {
         'department_id' => $this->department->id,
     ]);
 
-    $request = Request::factory()->create([
+    $request = Request::create([
+        'request_number' => 'REQ-' . date('Y-m-d') . '-' .  strtoupper(uniqid()),
         'title' => 'Test Request',
         'description' => 'This is a test request.',
         'priority' => RequestPriority::MEDIUM->value,
@@ -133,7 +137,7 @@ test('a user cannot delete other\'s request', function () {
     $this->user->assignRole('department.editor');
 
     $token = $this->user->createToken('test-token')->plainTextToken;
-    $response = $this->withToken($token)->deleteJson(route('requests.destroy', ['request' => $request->id]));
+    $response = $this->withToken($token)->deleteJson(route('requests.destroy', $request));
 
     $response->assertForbidden();
     $response->assertJson([
