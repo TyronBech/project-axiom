@@ -29,6 +29,21 @@ class RolePermissionSeeder extends Seeder
                 'user.create',
                 'user.update',
                 'user.delete',
+                // permissions for role management
+                'role.view',
+                'role.create',
+                'role.update',
+                'role.delete',
+                // permissions for role assignment
+                'role.assign',
+                'role.remove',
+                // permissions for request management
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
+                'request.approve',
+                'request.reject',
             ];
 
             foreach ($permissions as $permission) {
@@ -39,6 +54,7 @@ class RolePermissionSeeder extends Seeder
             $viewer = Role::firstOrCreate(['name' => 'department.viewer']);
             $editor = Role::firstOrCreate(['name' => 'department.editor']);
             $admin = Role::firstOrCreate(['name' => 'user.admin']);
+            $manager = Role::firstOrCreate(['name' => 'role.manager']);
 
             app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
@@ -51,6 +67,11 @@ class RolePermissionSeeder extends Seeder
                 'department.create',
                 'department.update',
                 'department.delete',
+                'user.view',
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
             ]);
             $admin->syncPermissions([
                 'department.view',
@@ -58,6 +79,29 @@ class RolePermissionSeeder extends Seeder
                 'user.create',
                 'user.update',
                 'user.delete',
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
+                'request.approve',
+                'request.reject',
+            ]);
+            $manager->syncPermissions([
+                'department.view',
+                'user.view',
+                'user.create',
+                'user.update',
+                'user.delete',
+                'role.view',
+                'role.create',
+                'role.update',
+                'role.delete',
+                'role.assign',
+                'role.remove',
+                'request.view',
+                'request.create',
+                'request.update',
+                'request.delete',
             ]);
         });
     }
