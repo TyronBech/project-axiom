@@ -2,6 +2,7 @@
 
 use App\Models\Department;
 use App\Models\User;
+use App\Services\DepartmentService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -94,4 +95,30 @@ test('user cannot access departments if inactive', function () {
     $response->assertJson([
         'message' => 'Your account is inactive. Please contact support.',
     ]);
+});
+
+test('two departments reads only have query execution', function () {
+    $service = new DepartmentService();
+    $this->expectsDatabaseQueryCount(1);
+
+    $first = $service->list([]);
+    $second = $service->list([]);
+
+    expect($first)->toHaveCount(2);
+    expect($second)->toBe($first);
+});
+
+test('editing a department refreshes the cached list', function () {
+    $index = route('departments.index');
+    $this->getJson($index)->assertOk()->assertJsonFragment([
+        'name' => 'Human Resources',
+    ]);
+
+    $this->patchJson(route('departments.update', $this->department), [
+        'name' => 'HR Department',
+    ])->assertOk();
+
+    $this->getJson($index)->assertOk()
+        ->assertJsonFragment(['name' => 'HR Department',])
+        ->assertJsonMissing(['name' => 'Human Resources']);
 });
