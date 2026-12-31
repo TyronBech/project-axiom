@@ -5,6 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Database\Seeders\RolePermissionSeeder;
 use App\Models\User;
 use App\Models\Department;
+use App\Services\UserService;
 
 pest()->uses(RefreshDatabase::class);
 
@@ -191,5 +192,80 @@ test('a user\'s password and remember_token are hidden in the list of users', fu
     $response->assertJsonMissing([
         'password' => $this->user->password,
         'remember_token' => $this->user->remember_token,
+    ]);
+});
+
+test('two user reads only have one query execution', function () {
+    $service = new UserService();
+
+    $this->expectsDatabaseQueryCount(1);
+
+    $first = $service->list([]);
+    $second = $service->list([]);
+
+    expect($first)->toHaveCount(1);
+    expect($second)->toBe($first);
+});
+
+test('a filtered user search returns only matching users after an unfiltered request', function () {
+    $this->user->assignRole('user.admin');
+
+    $token = $this->user->createToken('test-token')->plainTextToken;
+
+    User::create([
+        'department_id' => $this->department->id,
+        'name' => 'John Doe',
+        'email' => 'john@example.com',
+        'password' => bcrypt('password'),
+    ]);
+
+    $unfiltered = $this->withToken($token)->getJson(route('users.index'));
+    $filtered = $this->withToken($token)->getJson(route('users.index', ['name' => 'John Doe']));
+
+
+    $filtered->assertOk();
+    $filtered->assertJsonCount(1);
+    $filtered->assertJsonFragment([
+        'name' => 'John Doe',
+    ]);
+
+    $unfiltered->assertOk();
+    $unfiltered->assertJsonCount(2);
+    $unfiltered->assertJsonFragment([
+        'name' => 'Test User',
+    ]);
+    $unfiltered->assertJsonFragment([
+        'name' => 'John Doe',
+    ]);
+});
+
+test('a filtered request cannot populate the cache for unfiltered requests', function () {
+    $this->user->assignRole('user.admin');
+
+    $token = $this->user->createToken('test-token')->plainTextToken;
+
+    User::create([
+        'department_id' => $this->department->id,
+        'name' => 'John Doe',
+        'email' => 'john@example.com',
+        'password' => bcrypt('password'),
+    ]);
+
+    $filtered = $this->withToken($token)->getJson(route('users.index', ['name' => 'John Doe']));
+    $unfiltered = $this->withToken($token)->getJson(route('users.index'));
+
+    $filtered->assertOk();
+    $filtered->assertJsonCount(1);
+    $filtered->assertJsonFragment([
+        'name' => 'John Doe',
+    ]);
+
+    $unfiltered->assertOk();
+    $unfiltered->assertJsonCount(2);
+    $unfiltered->assertJsonFragment([
+        'name' => 'Test User',
+    ]);
+    $unfiltered->assertJsonFragment([
+        'name' => 'John Doe',
     ]);
 });
