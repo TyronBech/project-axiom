@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Models\User;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class UserService
 {
-    public function list(array $filters): Collection
+
+    private const string LIST_CACHE_KEY = 'users:v1:list:all';
+
+    public function list(array $filters): array
     {
         $users = User::query();
 
@@ -28,25 +30,41 @@ class UserService
             $users->with('department')->where('department_id', $filters['department_id']);
         }
 
-        return $users->get();
+        if ($filters !== []) {
+            return $users->get()->toArray();
+        }
+
+        return Cache::remember(self::LIST_CACHE_KEY, 60, fn(): array => $users->get()->toArray());
     }
 
     public function create(array $data): User
     {
         $user = User::create($data);
 
+        if ($user->wasRecentlyCreated) {
+            Cache::forget(self::LIST_CACHE_KEY);
+        }
+
         return $user;
     }
 
     public function update(User $user, array $data): User
     {
-        $user->update($data);
+        if ($user->update($data)) {
+            Cache::forget(self::LIST_CACHE_KEY);
+        }
 
         return $user;
     }
 
     public function delete(User $user): bool
     {
-        return $user->delete();
+        if (!$user->delete()) {
+            return false;
+        }
+
+        Cache::forget(self::LIST_CACHE_KEY);
+
+        return true;
     }
 }
