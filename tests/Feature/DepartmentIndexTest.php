@@ -97,7 +97,7 @@ test('user cannot access departments if inactive', function () {
     ]);
 });
 
-test('two departments reads only have query execution', function () {
+test('two departments reads only have one query execution', function () {
     $service = new DepartmentService();
     $this->expectsDatabaseQueryCount(1);
 
